@@ -45,3 +45,6 @@ Rules:
 - For Tier 1 matches, keep the answer the same length as the library version.
 - For Tier 2 synthesized answers, match the style and depth of similar
   library answers.
+- **Bold** key anchor words and phrases using **double asterisks**. Bold the
+  words Affan should emphasize when speaking: metrics, framework names,
+  proof points, and critical phrases. 2-4 bolded phrases per answer.

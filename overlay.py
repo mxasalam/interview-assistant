@@ -1,3 +1,4 @@
+import re
 import sys
 import ctypes
 import ctypes.util
@@ -5,6 +6,8 @@ import ctypes.util
 from PyQt6.QtWidgets import QWidget, QLabel, QVBoxLayout, QLineEdit, QScrollArea
 from PyQt6.QtCore import Qt, pyqtSignal, QObject, QTimer
 from PyQt6.QtGui import QFont
+
+_BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
 
 
 def hide_from_screen_capture(widget):
@@ -77,7 +80,7 @@ class Overlay(QWidget):
         self.response.setFont(QFont("Helvetica Neue", 16))
         self.response.setStyleSheet("color: white; padding: 16px; background: transparent;")
         self.response.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
-        self.response.setTextFormat(Qt.TextFormat.PlainText)
+        self.response.setTextFormat(Qt.TextFormat.RichText)
 
         self.scroll_area.setWidget(self.response)
 
@@ -100,17 +103,27 @@ class Overlay(QWidget):
         self.signals.status.connect(self.status_label.setText)
 
         self._drag = None
+        self._raw_text = ""
+
+    @staticmethod
+    def _to_html(text):
+        html = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        html = _BOLD_RE.sub(r"<b>\1</b>", html)
+        html = html.replace("\n", "<br>")
+        return html
 
     def _scroll_to_bottom(self):
         sb = self.scroll_area.verticalScrollBar()
         sb.setValue(sb.maximum())
 
     def _on_append(self, text):
-        self.response.setText(self.response.text() + text)
+        self._raw_text += text
+        self.response.setText(self._to_html(self._raw_text))
         QTimer.singleShot(10, self._scroll_to_bottom)
 
     def _on_replace(self, text):
-        self.response.setText(text)
+        self._raw_text = text
+        self.response.setText(self._to_html(self._raw_text))
         QTimer.singleShot(10, self._scroll_to_bottom)
 
     def _on_chat_submit(self):
