@@ -5,7 +5,7 @@ from PyQt6.QtWidgets import QApplication
 
 from retriever import ContextRetriever
 from llm import Coach
-from overlay import Overlay
+from overlay import Overlay, hide_from_screen_capture
 
 load_dotenv()
 
@@ -82,6 +82,7 @@ def main():
 
     overlay = Overlay()
     overlay.show()
+    hide_from_screen_capture(overlay)
 
     # Init retriever + coach (needs OPENAI_API_KEY)
     try:

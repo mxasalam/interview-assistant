@@ -1,6 +1,39 @@
+import sys
+import ctypes
+import ctypes.util
+
 from PyQt6.QtWidgets import QWidget, QLabel, QVBoxLayout, QLineEdit, QScrollArea
 from PyQt6.QtCore import Qt, pyqtSignal, QObject, QTimer
 from PyQt6.QtGui import QFont
+
+
+def hide_from_screen_capture(widget):
+    """Make window invisible to screen sharing and recording on macOS.
+
+    Sets NSWindow.sharingType = NSWindowSharingNone (0).
+    Works with Zoom, Teams, Meet, OBS, QuickTime, etc.
+    """
+    if sys.platform != "darwin":
+        return
+    try:
+        objc = ctypes.cdll.LoadLibrary(ctypes.util.find_library("objc"))
+        objc.objc_getClass.restype = ctypes.c_void_p
+        objc.sel_registerName.restype = ctypes.c_void_p
+        objc.objc_msgSend.restype = ctypes.c_void_p
+        objc.objc_msgSend.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+
+        nsview = int(widget.winId())
+        sel_window = objc.sel_registerName(b"window")
+        nswindow = objc.objc_msgSend(nsview, sel_window)
+
+        # NSWindowSharingNone = 0
+        sel_set_sharing = objc.sel_registerName(b"setSharingType:")
+        objc.objc_msgSend.argtypes = [
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint64
+        ]
+        objc.objc_msgSend(nswindow, sel_set_sharing, 0)
+    except Exception:
+        pass  # non-fatal — overlay still works, just visible in screen share
 
 class OverlaySignals(QObject):
     append = pyqtSignal(str)
