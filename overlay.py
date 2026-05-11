@@ -1,0 +1,101 @@
+from PyQt6.QtWidgets import QWidget, QLabel, QVBoxLayout, QLineEdit, QScrollArea
+from PyQt6.QtCore import Qt, pyqtSignal, QObject, QTimer
+from PyQt6.QtGui import QFont
+
+class OverlaySignals(QObject):
+    append = pyqtSignal(str)
+    replace = pyqtSignal(str)
+    status = pyqtSignal(str)
+    chat_submitted = pyqtSignal(str)
+
+class Overlay(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.signals = OverlaySignals()
+        self.setWindowFlags(
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.resize(540, 400)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(4)
+
+        self.status_label = QLabel("● listening")
+        self.status_label.setStyleSheet("color: #66ff99; font-size: 11px; padding: 4px 8px;")
+
+        # Scrollable response area
+        self.scroll_area = QScrollArea()
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        self.scroll_area.setStyleSheet(
+            "QScrollArea { background: rgba(0,0,0,180); border-radius: 12px; border: none; }"
+            "QScrollBar:vertical { background: rgba(255,255,255,20); width: 6px; border-radius: 3px; }"
+            "QScrollBar::handle:vertical { background: rgba(255,255,255,80); border-radius: 3px; min-height: 20px; }"
+            "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }"
+        )
+
+        self.response = QLabel("")
+        self.response.setWordWrap(True)
+        self.response.setFont(QFont("Helvetica Neue", 16))
+        self.response.setStyleSheet("color: white; padding: 16px; background: transparent;")
+        self.response.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        self.response.setTextFormat(Qt.TextFormat.PlainText)
+
+        self.scroll_area.setWidget(self.response)
+
+        self.chat_input = QLineEdit()
+        self.chat_input.setPlaceholderText("Type a question if audio didn't pick up...")
+        self.chat_input.setFont(QFont("Helvetica Neue", 13))
+        self.chat_input.setStyleSheet(
+            "color: white; background: rgba(0,0,0,200);"
+            "padding: 8px 12px; border: 1px solid rgba(255,255,255,60);"
+            "border-radius: 8px;"
+        )
+        self.chat_input.returnPressed.connect(self._on_chat_submit)
+
+        layout.addWidget(self.status_label)
+        layout.addWidget(self.scroll_area, 1)
+        layout.addWidget(self.chat_input)
+
+        self.signals.append.connect(self._on_append)
+        self.signals.replace.connect(self._on_replace)
+        self.signals.status.connect(self.status_label.setText)
+
+        self._drag = None
+
+    def _scroll_to_bottom(self):
+        sb = self.scroll_area.verticalScrollBar()
+        sb.setValue(sb.maximum())
+
+    def _on_append(self, text):
+        self.response.setText(self.response.text() + text)
+        QTimer.singleShot(10, self._scroll_to_bottom)
+
+    def _on_replace(self, text):
+        self.response.setText(text)
+        QTimer.singleShot(10, self._scroll_to_bottom)
+
+    def _on_chat_submit(self):
+        text = self.chat_input.text().strip()
+        if text:
+            self.chat_input.clear()
+            self.signals.chat_submitted.emit(text)
+
+    def mousePressEvent(self, e):
+        if self.chat_input.geometry().contains(e.position().toPoint()):
+            return
+        if self.scroll_area.geometry().contains(e.position().toPoint()):
+            return  # let scroll area handle scrolling
+        self._drag = e.globalPosition().toPoint() - self.frameGeometry().topLeft()
+
+    def mouseMoveEvent(self, e):
+        if self._drag:
+            self.move(e.globalPosition().toPoint() - self._drag)
+
+    def mouseReleaseEvent(self, e):
+        self._drag = None

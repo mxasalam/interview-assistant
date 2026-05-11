@@ -1,0 +1,11 @@
+sounddevice
+numpy
+scipy
+soundfile
+silero-vad
+resemblyzer
+faster-whisper
+openai
+PyQt6
+python-dotenv
+torch
