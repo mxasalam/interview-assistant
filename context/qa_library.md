@@ -1,6 +1,22 @@
 PMM Interview Q&A — Master Library v2
 Rebuilt against the Hoegger Knowledge Base. PMM voice, mechanism-led, Hoegger-anchored, em-dash-free.
 Source tags: [Alex] RPO screen May 5. [DCG] Darling Consulting May 4. [KW] Canonical PMM library (Kristine Webster prep). [KB] New, sourced from the Hoegger Knowledge Base. Cmd-F by Q: to jump. Bolded phrases inside answers are anchor words.
+# About Me — How I Think and Operate
+This is the operating system underneath every answer in this doc. When in doubt during the interview, return to these. Frameworks need names to stick. Naming them out loud signals to Kristine that I have an operating philosophy, not just a habit pile.
+## Three signals, no precedence
+I operate on three signals: quantitative data, qualitative data, and intuition. No one precedes the others. Most PMMs run a hierarchy — data first, customer voice second, gut last. I don't. Quant tells me what's happening at scale. Qual tells me why a specific buyer made a specific decision. Intuition tells me what the other two are missing — when the numbers and the interviews agree but something still feels off. Intuition isn't a vibe. It's the synthesis layer the other two can't access on their own.
+## WIIFM-per-stakeholder
+Every cross-functional system I build starts with WIIFM-per-stakeholder — what's in it for me, designed in from day one. Most cross-functional work fails because the builder asks teams to adopt the builder's workflow. I do the inverse. I find out where each team already lives, then I meet them there. Adoption is a design problem, not a training problem.
+## Meet teams where they are
+The systems I build are intentionally designed so teams don't have to meet with me. They meet me through the workflow they already live in. Slack for Sales. Notion for Product. The renewal dashboard for CS. Same ingestion pipeline, three outputs, three formats. The system bends to the team, not the other way around.
+## Built with, not handed down
+Every sales asset I've shipped was reviewed by two reps before going wider. Every system was piloted before being declared. Permission is harder than forgiveness when the artifact already exists. The instinct is to ship the pilot first and ask later — receipts beat slides.
+## 5 years, mostly lean
+5 years of PMM experience, 6th starting in 5 days. Mostly at lean companies — solo PMM at Hoegger, Associate PMM at Kerr before that. Lean is why I had to write code, build the BI layer, ship the AI systems myself. Nobody else was going to. The thing I haven't done yet is operate inside a function with senior PMMs to learn from. That's what I want next.
+## The three-beat close
+Deploy when she asks "anything else you want me to know" or "why this role." Three frameworks plus the appetite. The whole doc rolls up to this.
+Q: [KW] Anything else you want me to know? / Why this role?
+A: Three things. One: I operate on three signals — quant, qual, and intuition — without precedence. Two: every cross-functional system I build starts with WIIFM-per-stakeholder. Three: the thing I haven't done yet is operate inside a function with senior PMMs to learn from. That's what I want next.
 # Predicted interview cadence
 Two opener archetypes. The rest converges.
 ## Two opener archetypes
@@ -182,7 +198,9 @@ A: When I joined Hoegger, marketing's impact on revenue was anecdotal. Sales cla
 Q: [KW] What's your attribution model?
 A: Multi-touch with fractional weights, not first-touch or last-touch. First-touch overweights brand and content; last-touch overweights sales activity. Multi-touch lets every campaign get fractional credit and lets us see the actual touch chain. The point isn't perfection, it's defensibility. As long as Sales Ops accepts the model, we have a shared scoreboard.
 Q: [KW] How do you balance qualitative and quantitative input?
-A: Quant tells me what's happening, qual tells me why. Quant first, always. At Hoegger, my dashboard tracking activation by ICP segment showed multi-location operators retaining at 3x single-location. That was the signal. The dashboard didn't tell me why. Twelve customer interviews did. Quant surfaces the question, qual answers it, then quant validates the hypothesis.
+A: I operate on three signals: quant, qual, and intuition. No one precedes the others. Most PMMs run a hierarchy — data first, customer voice second, gut last. I don't.
+A: Quant tells me what's happening at scale. Qual tells me why a specific buyer made a specific decision. Intuition tells me what the other two are missing — when the numbers and the interviews agree but something still feels off.
+A: At Hoegger, the multi-location ICP signal came from quant first — a Metabase view showed 3x retention. But the decision to disqualify single-location entirely came from intuition. The data could have supported keeping them as a secondary segment, but my read of how the sales team would behave told me a half-commitment would kill the focus. Intuition isn't a vibe. It's the synthesis layer the other two signals can't access on their own.
 Q: [KW] What metric matters most for a PMM?
 A: Depends on the function's stage. Pre-PMF: win rate, because that's the cleanest signal that positioning is working. Early growth: marketing-sourced pipeline, because demand gen is the bottleneck. Scale: net retention, because expansion is where margin lives. The metric I'd push back on is anything based on activity volume: number of assets shipped, blog posts published, campaigns launched. Volume metrics signal busy, not impact.
 # Domain 9 — AI, systems, and operating cadence
