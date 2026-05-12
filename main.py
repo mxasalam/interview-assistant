@@ -10,15 +10,34 @@ from overlay import Overlay, hide_from_screen_capture
 load_dotenv()
 
 
+class AppState:
+    is_listening = False
+
+def toggle_listen(overlay: Overlay):
+    AppState.is_listening = not AppState.is_listening
+    if AppState.is_listening:
+        overlay.signals.status.emit("● listening")
+    else:
+        overlay.signals.status.emit("⏸ paused")
+
 def handle_question(text: str, coach: Coach, overlay: Overlay):
     """Shared handler for both audio-transcribed and typed questions."""
     if not text or len(text) < 4:
         overlay.signals.status.emit("● listening")
         return
+    
+    print(f"\n--- Question Detected ---\nQ: {text}")
     overlay.signals.status.emit("● thinking")
-    overlay.signals.replace.emit("")
+    
+    # Add a separator before new questions if there is already history
+    separator = "\n\n---\n\n"
+    overlay.signals.append.emit(f"{separator}Q: {text}\n\n")
+    
     for delta in coach.respond(text):
+        print(delta, end="", flush=True)
         overlay.signals.append.emit(delta)
+    
+    print("\n-------------------------\n")
     overlay.signals.status.emit("● listening")
 
 
@@ -48,6 +67,9 @@ def audio_worker(overlay: Overlay, coach: Coach):
     speculative_text = None
 
     for event in capture.stream():
+        if not AppState.is_listening:
+            continue
+            
         kind = event["type"]
 
         if kind == "cancel":
@@ -64,11 +86,19 @@ def audio_worker(overlay: Overlay, coach: Coach):
         if kind == "speculative":
             overlay.signals.status.emit("● transcribing")
             speculative_text = transcriber.transcribe(audio)
+            if speculative_text:
+                overlay.signals.speculative.emit(speculative_text)
+                print(f"[Speculative] {speculative_text}")
             continue
 
         # kind == "final"
         text = speculative_text or transcriber.transcribe(audio)
         speculative_text = None
+        overlay.signals.speculative.emit("")  # Clear speculative text
+        
+        if text and len(text) >= 4:
+            print(f"[Final] {text}")
+            
         handle_question(text, coach, overlay)
 
 
@@ -91,6 +121,9 @@ def main():
     except Exception as e:
         overlay.signals.status.emit(f"● init error: {e}")
         sys.exit(app.exec())
+
+    # Wire up listen toggle
+    overlay.signals.toggle_listen.connect(lambda: toggle_listen(overlay))
 
     # Wire up chat input
     overlay.signals.chat_submitted.connect(
