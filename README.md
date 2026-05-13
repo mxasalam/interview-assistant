@@ -121,4 +121,4 @@ These files are gitignored and need to be created on each machine:
 
 ## License
 
-Private use only.
+MIT License. Feel free to use and distribute.
